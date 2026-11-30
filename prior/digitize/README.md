@@ -223,3 +223,30 @@ Values are in `prior/digitized/pass_claude/`. They are kept out of the chat unti
 - **Against ASM Handbook Vol. 4, "Quenching of Steel", Table 12** (Jominy distance against equivalent bar diameter for 1141 steel, apparently at the bar centre): Totten's r/R = 0 chart gives larger bar diameters for the same J at every H compared (1.0, 1.5, 2.0, ∞), by 0.10 to 0.20 in. on average. At 19 to 23 mm bars it gives a Jominy distance 1.1 to 1.5 mm shorter than Table 12 for H = 1.0 to 2.0.
 
   This is a difference between sources, not a reading error, and it is larger than the reading error by a factor of about 7. Table 12 is for one steel and its footnote has not been checked. SPEC uses Table 12 only as a cross-check of the centre chart, so the size of this difference should be recorded when the spec is frozen.
+
+### Pass A and comparison (27 Nov 2026)
+
+Pass A (Asad, WebPlotDigitizer) is in `prior/digitized/pass_asad_hardenability/`. For the Lamont charts it was read on ASM Vol. 4 Fig. 41, an independent rendition of Lamont 1943, not on Totten (DECISION_LOG entry 18). `compare_hardenability.py` writes `prior/digitized/comparison/hardenability_passA_vs_passC.csv`:
+
+```
+python -I prior/digitize/compare_hardenability.py prior/digitized/pass_asad_hardenability prior/digitized/pass_claude <Totten excerpt PDF> <pdftotext -layout of ASM Vol. 4> prior/digitized/comparison
+```
+
+| Quantity | Pass A minus pass C |
+| --- | --- |
+| f, 20 lines | within 0.0043 |
+| D, original (two figures) and corrected | within 0.13 HRC |
+| Lamont r/R = 0.5, J at 19 to 23 mm bars, H 0.2 to 1.5 | −0.57 to +0.29 mm |
+| Lamont r/R = 0, J at 19 to 23 mm bars, H 0.2 to 1.5 | +0.85 to +1.46 mm (H 2.0: +0.45 mm) |
+
+Against ASM Table 12, the bar centre: bar diameter at Table 12's distances, J up to 1 in., for H 1.0, 1.5, 2.0 and ∞.
+- Fig. 41 minus Table 12: mean −0.07 to +0.01 in.
+- Totten minus Table 12: mean +0.10 to +0.20 in.
+
+**Totten Fig. 5.49 has two zeros on its J axis.**
+- The frame, the printed "0" and the zero of the top mm scale put J = 0 at the frame.
+- The 1/8 in. gridlines and their labels put it 3.1 pt to the right. That is 0.84 mm of J, and it is what pass C used.
+- With J = 0 at the frame, Totten's centre chart would move to within −0.35 to +0.50 mm of Fig. 41, and +0.23 to +0.70 mm of Table 12, at our bar sizes.
+- Neither zero is adopted, because choosing one by its agreement with the other sources would be circular (DECISION_LOG entry 19).
+
+**Fig. 41's curves start at J of about 2.4 to 3.3 mm.** So at r/R = 0, H 2.0 starts at a 21.8 mm bar; at r/R = 0.5, H 1.5 starts at 21.1 mm and H 2.0 at 23.4 mm.

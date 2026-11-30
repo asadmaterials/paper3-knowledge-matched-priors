@@ -200,3 +200,27 @@ If option 2 is chosen, the full QT pool (132 steels) is the secondary analysis, 
 4. **f is clamped to [0, 1]:** f = 0 beyond the zero crossing (the 1200 and 1300 °F lines), and f = 1 where a line is cut at 1.0.
 5. **Temperature (decided 25 Nov 2026):** D is evaluated directly at the row's tempering temperature in °F, since it is one continuous curve of two straight segments. For f, each 100 °F line is first clamped to [0, 1] at the row's carbon content, then f is interpolated linearly in temperature between the two lines bracketing the tempering temperature (for example 1200 and 1300 °F for the 650 and 680 °C rows). This is the same order as for GHP: rule first, then interpolation in temperature.
    - Where the order matters: only where the lower-temperature line is still positive and the higher one has passed zero. Clamping first then gives a slightly higher f than interpolating first. Where both lines have passed zero, both orders give f = 0. Counted from inputs on 25 Nov 2026: 2 confirmatory rows at 650 or 680 °C have carbon between the 1300 °F and 1200 °F zero crossings; none is beyond both.
+
+## Entry 19, 27 Nov 2026: hardenability pass A, comparison with pass C, and Totten's centre chart (inputs only)
+
+- **Pass A** (Asad, WebPlotDigitizer) received 27 Nov 2026: 41 CSVs, stored in `prior/digitized/pass_asad_hardenability/` with source headers added and values unchanged.
+  - ASM Vol. 4 Fig. 41, both panels, all 9 H curves each (18 files).
+  - Athavale D: Paper I Figs. 4 and 9, original and corrected (3 files).
+  - Athavale f: Paper I Fig. 5 and Paper II Fig. 3, all ten lines each (20 files). Fig. 5's dashed lines were identified by their order, matched to Paper II Fig. 3.
+- **Independence:** the reviewing chat checked pass A by overlay on the images only, found every curve on its ink and correctly identified, and declared pass A final. Pass C's values were kept out of the chat until then. The Lamont comparison is a comparison of renditions (Fig. 41 against Totten), not a repeat reading (entry 18).
+- **Comparison** (`prior/digitize/compare_hardenability.py`, results in `prior/digitized/comparison/hardenability_passA_vs_passC.csv`):
+  - **f:** all 20 lines within 0.0043 of pass C.
+  - **D:** within 0.13 HRC of pass C, on both figures and both curves.
+  - **Lamont r/R = 0.5:** Fig. 41 minus Totten Fig. 5.50 is −0.57 to +0.29 mm of Jominy distance at 19 to 23 mm bars for H 0.2 to 1.0, and −0.30 mm for H 1.5 where Fig. 41 covers it. This is agreement within Fig. 41's resolution (about 0.4 mm per pixel).
+  - **Lamont r/R = 0:** Fig. 41 minus Totten Fig. 5.49 is +0.85 to +1.46 mm at 19 to 23 mm bars for H 0.2 to 1.5 (means per H +0.85 to +1.43 mm), and +0.45 mm for H 2.0 where Fig. 41 covers it. The difference has the same sign on every curve, so it is systematic.
+  - **Against ASM Table 12** (bar diameter at Table 12's distances, J up to 1 in.; H 1.0, 1.5, 2.0, ∞): Fig. 41 minus Table 12 has mean −0.07 to +0.01 in., while Totten minus Table 12 has mean +0.10 to +0.20 in. Over the full 2 in. the means are +0.01 to +0.05 in. and +0.08 to +0.11 in.
+  - **Conclusion:** the two ASM sources agree with each other at the centre, and Totten's centre chart is the outlier, by about the 1.1 to 1.5 mm gap logged in entry 18.
+- **Totten Fig. 5.49 calibration rechecked:** the chart's abscissa has two inconsistent zeros.
+  - The frame (x = 220.4 pt), the printed "0" label (centred at about 219.6 pt) and the zero of the top mm scale (about 220.6 pt) all put J = 0 at the frame.
+  - The 1/8 in. gridlines and their ¼, ½, ¾ and 1 labels form a lattice whose zero is at 223.5 pt, 3.1 pt (0.84 mm of J) to the right. Pass C used the lattice.
+  - If the curves were drawn with J = 0 at the frame, every Totten centre J is 0.84 mm longer. Then, at 19 to 23 mm bars, Fig. 41 minus Totten becomes −0.35 to +0.50 mm, and Table 12 minus Totten becomes +0.23 to +0.70 mm for H 1.0 to 2.0.
+  - So most of the gap is this zero ambiguity in Totten's redraw, and the rest (up to about 0.7 mm) is plausibly shape: each Totten curve is a single cubic Bezier.
+  - At r/R = 0.5 the frame and the lattice zero differ by 1.2 pt (0.38 mm) in the opposite direction, within Fig. 41's resolution, which is consistent with the agreement there.
+  - Choosing a Totten zero because it matches the other sources would be circular, so neither zero is adopted here.
+- **Fig. 41 drawn start:** Fig. 41's curves begin at a Jominy distance of about 2.4 to 3.3 mm. Some high-H curves therefore start above the smallest bars: at r/R = 0, H 2.0 starts at 0.86 in. (21.8 mm); at r/R = 0.5, H 1.5 starts at 0.83 in. (21.1 mm) and H 2.0 at 0.92 in. (23.4 mm).
+- **Open (Asad to decide):** the source for the r/R = 0 end of the Lamont interpolation, which would replace entry 18 item 1 for the centre. r/R = 0.5 stays Totten Fig. 5.50. No outcome data have been opened.

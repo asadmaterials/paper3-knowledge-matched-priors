@@ -37,3 +37,4 @@ Run all scripts from the repo root with `python -m`, so that `data`, `prior`, `l
 - 25 Nov 2026: combined GHP curves (mean of passes A and C, single pass flagged) in `prior/digitized/combined/`; low-content rule, rule H for every element, Cu = 0 and the secondary-pool second pass recorded (DECISION_LOG entry 17).
 - 25 Nov 2026: Crafts and Lamont D and f (dissertation reproductions) and Lamont r/R = 0 and 0.5 charts (Totten vector paths) digitized, pass C; pass A pending.
 - 25 Nov 2026: Lamont chart source (Totten primary, ASM Table 12 as sensitivity; pass A on ASM Fig. 41), corrected-D extension and f clamped to [0, 1] recorded (DECISION_LOG entry 18).
+- 27 Nov 2026: hardenability pass A (ASM Fig. 41; Athavale D and f) added and compared with pass C; Totten's centre chart found inconsistent with ASM Fig. 41 and Table 12 (DECISION_LOG entry 19); source for the r/R = 0 end open.
