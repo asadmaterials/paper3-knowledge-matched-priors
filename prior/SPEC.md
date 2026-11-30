@@ -1,6 +1,6 @@
 # Codified metallurgical prior: specification v0.2 (draft)
 
-Status: draft v0.2, 3 November 2026, updated 12, 13, 15 and 17 November 2026. To be frozen before Gate A (14 December 2026; moved from 30 November 2026, DECISION_LOG entry 20). No coefficient may be coded until its row in the source table below is marked "verified against original". Every change after 12 November is recorded in `prior/DECISION_LOG.md`, with what had been seen of the QT targets at the time.
+Status: draft v0.2, 3 November 2026, updated between 12 and 30 November 2026. To be frozen before Gate A (14 December 2026; moved from 30 November 2026, DECISION_LOG entry 20). No coefficient may be coded until its row in the source table below is marked "verified against original". Every change after 12 November is recorded in `prior/DECISION_LOG.md`, with what had been seen of the QT targets at the time.
 
 ## 1. Scope
 
