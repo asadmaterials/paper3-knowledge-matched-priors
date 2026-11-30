@@ -220,9 +220,9 @@ Values are in `prior/digitized/pass_claude/`. They are kept out of the chat unti
   - H = 0.35, J = 10 mm, r/R = 0.5 gives D = 28 mm: within 0.025 in.
   - D = 50 mm, J = 15 mm, centre gives H = 0.5: the H = 0.5 curve passes 2.7 mm of bar diameter away. The example is stated loosely.
 - **Totten's mm scales:** on Fig. 5.49 the mm scales disagree with the inch scales by up to about 3% (the 160 mm tick sits at 6.5 in., i.e. 165 mm). The text's examples are read on those mm scales, which is why they look 1 to 2 mm off when converted exactly. Only the inch scales are used.
-- **Against ASM Handbook Vol. 4, "Quenching of Steel", Table 12** (Jominy distance against equivalent bar diameter for 1141 steel, apparently at the bar centre): Totten's r/R = 0 chart gives larger bar diameters for the same J at every H compared (1.0, 1.5, 2.0, ∞), by 0.10 to 0.20 in. on average. At 19 to 23 mm bars it gives a Jominy distance 1.1 to 1.5 mm shorter than Table 12 for H = 1.0 to 2.0.
+- **Against ASM Handbook Vol. 4, "Quenching of Steel", Table 12** (Jominy distance against equivalent bar diameter for 1141 steel, at the bar centre: footnote (a), checked 25 Nov 2026, DECISION_LOG entry 18): Totten's r/R = 0 chart gives larger bar diameters for the same J at every H compared (1.0, 1.5, 2.0, ∞), by 0.10 to 0.20 in. on average. At 19 to 23 mm bars it gives a Jominy distance 1.1 to 1.5 mm shorter than Table 12 for H = 1.0 to 2.0.
 
-  This is a difference between sources, not a reading error, and it is larger than the reading error by a factor of about 7. Table 12 is for one steel and its footnote has not been checked. SPEC uses Table 12 only as a cross-check of the centre chart, so the size of this difference should be recorded when the spec is frozen.
+  This is a difference between sources, not a reading error, and it is larger than the reading error by a factor of about 7. Table 12 is for one steel. Pass A on ASM Fig. 41 later showed that Totten's centre chart, not Table 12, is the outlier, and Table 12 became the primary centre source (DECISION_LOG entries 18 and 19).
 
 ### Pass A and comparison (27 Nov 2026)
 
