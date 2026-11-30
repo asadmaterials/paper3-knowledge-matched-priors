@@ -39,3 +39,4 @@ Run all scripts from the repo root with `python -m`, so that `data`, `prior`, `l
 - 25 Nov 2026: Lamont chart source (Totten primary, ASM Table 12 as sensitivity; pass A on ASM Fig. 41), corrected-D extension and f clamped to [0, 1] recorded (DECISION_LOG entry 18).
 - 27 Nov 2026: hardenability pass A (ASM Fig. 41; Athavale D and f) added and compared with pass C; Totten's centre chart found inconsistent with ASM Fig. 41 and Table 12 (DECISION_LOG entry 19); source for the r/R = 0 end open.
 - 30 Nov 2026: ASM Table 12 made the primary source for the Lamont centre chart, interpolated linearly in H and J; Totten Fig. 5.49 as sensitivity with both axis zeros (DECISION_LOG entry 19).
+- 30 Nov 2026: Gate A moved to 14 Dec 2026, Gate B to 21 Dec, Gate C (preregistration) to 28 Dec (DECISION_LOG entry 20).

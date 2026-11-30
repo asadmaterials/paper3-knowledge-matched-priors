@@ -227,7 +227,7 @@ If option 2 is chosen, the full QT pool (132 steels) is the secondary analysis, 
   1. **The r/R = 0 end of the Lamont interpolation** is ASM Vol. 4 Table 12, the bar centre (footnote (a)). ASM Fig. 41 (pass A) is its check. Totten Fig. 5.49 is a sensitivity analysis, read with each of its two candidate zeros as bounds: the gridline lattice (223.5 pt) and the frame (220.4 pt). This replaces entry 18 item 1 for the centre. r/R = 0.5 stays Totten Fig. 5.50. The interpolation therefore mixes two sources at its two ends, stated as a limitation; where the sources can be compared, they agree (Fig. 41 against Table 12 at the centre, Fig. 41 against Totten at half-radius).
   2. **Table 12 in H:** linear interpolation in H between the columns 0.25, 0.45, 1.0, 1.5 and 2.0. All pre-stated H values (oil 0.25 to 0.5, water 0.9 to 1.5) lie inside the columns, so there is no extrapolation. The weakness is that no column lies between 0.45 and 1.0.
      - Check, recomputed for this entry against Fig. 41 pass A at H 0.35, 0.5 and 0.7, which Table 12 lacks: at 19, 21 and 23 mm bars, Table 12 interpolated linearly in H gives a Jominy distance 0.2 to 1.0 mm shorter than Fig. 41 (mean absolute difference 0.70 mm); interpolated in log H, 0.4 to 1.2 mm shorter (0.87 mm). Linear is the closer of the two at our bar sizes.
-     - The reviewing chat's figures for this check (bar diameters 0.01 to 0.16 in. above Fig. 41 for linear, 0.02 to 0.19 in. for log) were not reproduced. As bar diameter at Table 12's distances up to 1 in., the per-H mean differences are −0.06 to +0.07 in. (linear) and 0.00 to +0.10 in. (log). The choice between the two rules still matters little.
+     - The reviewing chat's figures for this check measure something different: the range of row-by-row differences in bar diameter (Table 12 minus Fig. 41) at Table 12's distances up to 1/2 in., which cover our bars (2/16 to 7/16 in. for H 0.25 to 1.5). Recomputed (corrected 30 Nov 2026, entry 20), that range is −0.02 to +0.16 in. for linear (the reviewer's lower end of 0.01 was slightly off: one H 0.7 row is −0.02) and +0.02 to +0.19 in. for log. Over distances up to 1 in., the per-H mean differences are −0.06 to +0.07 in. (linear) and 0.00 to +0.10 in. (log). All three measures agree: at our bars, linear in H runs slightly on the hardened side of Fig. 41, and closer to it than log H. The choice between the two rules still matters little.
   3. **Table 12 in J:** the equivalent Jominy distance for a bar diameter is found by linear interpolation between Table 12's 1/16 in. rows, after interpolating in H.
   4. **Supporting note for the record, not used to choose:**
      - Totten's "2" label sits at the frame's right edge (408.9 pt), not on the gridline lattice (411.5 pt).
@@ -235,3 +235,16 @@ If option 2 is chosen, the full QT pool (132 steels) is the secondary analysis, 
      - On Fig. 5.50, however, the curves begin at 242.4 to 243.0 pt, which is 0.035 to 0.043 in. from its frame and 0.050 to 0.057 in. from its lattice zero, so there the lattice is nearer to 1/16 in.
      - The start-point argument therefore points different ways on the two charts and settles nothing.
 - **Fixes in this round:** SPEC section 9's Crafts and Lamont item no longer says "pass A pending" or lists the two questions entry 18 decided; the older Table 12 paragraph in `prior/digitize/README.md` now points to entries 18 and 19.
+
+## Entry 20, 30 Nov 2026: Gate A moved to 14 Dec 2026 (decided by Asad; no data seen)
+
+- **Slip logged:** Gate A was due 30 Nov 2026 (research plan). It was not held. Still to do before it:
+  - transcribe the A255-10 factors;
+  - implement the prior, with unit tests for each stage;
+  - assemble the non-NIMS validation data (SPEC section 8.1);
+  - build the LLM pipeline and run A3 and A4 on all four models (entry 16);
+  - run the Gate A computations (SPEC section 8.5).
+- **Decision (Asad, 30 Nov 2026):** Gate A is on **14 Dec 2026**. The SPEC is frozen before it. The later dates move by the same two weeks: Gate B (pilot) 21 Dec 2026; Gate C (preregistration on Zenodo) 28 Dec 2026; confirmatory runs 29 Dec 2026 to 18 Jan 2027. The research plan is updated to match.
+- **Why the slip:** thoroughness was put first on 16 Nov 2026 (no arm or model dropped). The two-pass digitizing of the GHP and hardenability charts and the Lamont source question (entries 17 to 19) took the time.
+- **What has been seen:** nothing new. No NIMS fatigue, strength or hardness data have been opened (entry 10); the order of work is unchanged, so the move does not change what is known when Gate A is computed.
+- **Correction in entry 19, decision 2:** the sentence on the reviewing chat's H-interpolation figures said they "were not reproduced". They were a different measure (row-by-row range up to 1/2 in.) and reproduce, except a lower end of 0.01 that should be −0.02 in. The sentence is corrected in place and marked.
