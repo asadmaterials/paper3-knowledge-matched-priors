@@ -46,3 +46,4 @@ The prior needs two printed tables that this repo does not reproduce (copyright)
 - 30 Nov 2026: Gate A moved to 14 Dec 2026, Gate B to 21 Dec, Gate C (preregistration) to 28 Dec (DECISION_LOG entry 20).
 - 2 Dec 2026: A255-10 equations transcribed (`prior/a255.py`) and checked against the printed tables; Table 7 and ASM Table 12 read at run time with checksums (`prior/refs.py`); unit tests in `prior/tests/`; A3 and A4 to complete after Gate A; gpt-oss on Colab, one 80 GB A100 (DECISION_LOG entry 21).
 - 2 Dec 2026: step 1 (GHP) and step 2 (σw) implemented in `prior/ghp.py` with tests; end-rounding fix in the combined GHP curves (DECISION_LOG entry 22).
+- 2 Dec 2026: cleaned data split into `nims_inputs.csv` and `nims_targets.csv`; only the inputs file is read before Gate A (DECISION_LOG entry 23).

@@ -112,6 +112,10 @@ The 12 spring steels (SUP7, SUP9A, SUP12) are exactly the 12 low-temper steels (
 - The GitHub README describes composition as "atomic fraction". The values match wt% (for example C 0.17 to 0.63), as the paper states.
 - The paper reports 371 carbon and low-alloy, 48 carburizing and 18 spring steels. The file has no grade label. The 48 carburized rows match; 12 QT rows have Si above 1.0 wt%, consistent with silicon spring steels, but the 18 spring steels cannot be identified exactly.
 
+## Inputs and targets in separate files
+
+`clean_nims.py` writes `data/processed/nims_inputs.csv` (identifiers, pool flag, composition, processing, `mo_imputed`; no target) and `data/processed/nims_targets.csv` (`row_id`, `steel_id`, `Fatigue`), joined on `row_id`. Before Gate A every script reads only the inputs file; the targets file is opened only by the frozen Gate A script, and after it by analysis (DECISION_LOG entry 23). The combined file `nims_fatigue_clean.csv` used until 2 Dec 2026 is removed when the script runs.
+
 ## Open items
 
 - [ ] Download Additional file 1 from the journal page by hand and diff it against this copy column by column (names, units, values, row order, skip encoding), and record the result here.

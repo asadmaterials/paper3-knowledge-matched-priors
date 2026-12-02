@@ -20,7 +20,11 @@ from data.sentinels import step_flags
 
 HERE = pathlib.Path(__file__).parent
 RAW = HERE / "raw" / "Fatigue-Dataset.csv"
-OUT = HERE / "processed" / "nims_fatigue_clean.csv"
+# Inputs and targets are written to separate files (DECISION_LOG entry 23): before Gate A, every script
+# reads only OUT_INPUTS; OUT_TARGETS is opened only by the frozen Gate A script and, after it, by analysis.
+OUT_INPUTS = HERE / "processed" / "nims_inputs.csv"
+OUT_TARGETS = HERE / "processed" / "nims_targets.csv"
+OLD_OUT = HERE / "processed" / "nims_fatigue_clean.csv"  # combined file used until 2 Dec 2026; removed on write
 
 COMPOSITION = ["C", "Si", "Mn", "P", "S", "Ni", "Cr", "Cu", "Mo"]  # wt%
 PROCESS = ["NT", "THT", "THt", "THQCr", "CT", "Ct", "DT", "Dt", "QmT",
@@ -168,11 +172,15 @@ def main() -> None:
     check_grades(df)
     df = correct_mo(df)
     df["confirmatory"] = assign_pool(df)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT_INPUTS.parent.mkdir(parents=True, exist_ok=True)
     cols = (["row_id", "steel_id", "route", "grade", "confirmatory"]
-            + COMPOSITION + PROCESS + ["mo_imputed", TARGET])
-    df[cols].to_csv(OUT, index=False)
-    print(f"Wrote {OUT}: {len(df)} rows")
+            + COMPOSITION + PROCESS + ["mo_imputed"])
+    assert TARGET not in cols
+    df[cols].to_csv(OUT_INPUTS, index=False)
+    df[["row_id", "steel_id", TARGET]].to_csv(OUT_TARGETS, index=False)
+    if OLD_OUT.exists():
+        OLD_OUT.unlink()
+    print(f"Wrote {OUT_INPUTS} and {OUT_TARGETS}: {len(df)} rows")
     print(df["route"].value_counts().to_string())
 
 
