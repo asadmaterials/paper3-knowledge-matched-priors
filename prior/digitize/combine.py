@@ -84,11 +84,16 @@ for key in sorted(set(CE) | set(AE)):
     c = np.array(CE[key]) if key in CE else None
     a = AE.get(key)
     lo, hi = ends(a, c)
-    lg = np.arange(np.ceil(np.log10(lo) * 100) / 100, np.log10(hi) + 1e-9, 0.01)
-    grid = np.unique(np.r_[round(lo, 4), np.round(10 ** lg, 4), round(hi, 4)])
+    # Ends are rounded inward (first point up, drawn end down) to 4 decimals, so that they stay inside the
+    # passes' data; rounding to nearest could put an end just outside and drop it (fixed 2 Dec 2026, entry 22).
+    lo4, hi4 = np.ceil(lo * 1e4) / 1e4, np.floor(hi * 1e4) / 1e4
+    lg = np.arange(np.ceil(np.log10(lo4) * 100) / 100, np.log10(hi4) + 1e-9, 0.01)
+    grid = np.unique(np.r_[lo4, np.round(10 ** lg, 4), hi4])
+    grid = grid[(grid >= lo4) & (grid <= hi4)]
     res = combine(a, c, grid, np.log10)
+    assert abs(res[0][0] - lo4) < 1e-9 and abs(res[-1][0] - hi4) < 1e-9, (T, el)
     outE += [(FIG[T], T, el) + r for r in res]
-    ends_rows.append((FIG[T], T, el, round(lo, 4), res[0][1], round(hi, 4), res[-1][1],
+    ends_rows.append((FIG[T], T, el, lo4, res[0][1], hi4, res[-1][1],
                       'A' if a is not None and a[-1, 0] >= (c[-1, 0] if c is not None else 0) else 'C'))
 with open(f'{OUT}/ghp1977_figs11-17_combined.csv', 'w', newline='') as f:
     f.write(HEAD.format(what='Figs. 11 to 17 (dHV against element content, wt%)'))
