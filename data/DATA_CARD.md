@@ -117,6 +117,7 @@ The 12 spring steels (SUP7, SUP9A, SUP12) are exactly the 12 low-temper steels (
 - [ ] Download Additional file 1 from the journal page by hand and diff it against this copy column by column (names, units, values, row order, skip encoding), and record the result here.
 - [x] Meaning of THQCr and TCr in the QT pool: confirmed 15 Nov 2026 (THQCr 24 = water quench, 8 = oil quench; TCr 24 = water cooled after tempering). All arms now see the quench medium by name (DECISION_LOG entries 4 and 8). The values 0.5 for TCr and 0 elsewhere occur only outside the QT pool and remain unexplained.
 - [ ] Confirm redistribution terms for the NIMS-derived data. Check first whether Additional file 1 is covered by the article's CC BY 2.0 licence; if so, redistribution with attribution may already be allowed, independent of the NIMS MatNavi terms for the underlying sheets. Until confirmed, data/raw/ and data/processed/ stay out of git; only the fetch script, checksum and this card are published.
+- [ ] Before the first LLM call (the smoke run before Gate A): check whether the data terms allow sending NIMS input rows (composition and processing; never fatigue values) to third-party model APIs (Anthropic, OpenAI) and to a rented GPU session (Colab) running gpt-oss. Prompts, cached responses and logs contain those inputs, so they stay in a gitignored folder until redistribution is confirmed; the research plan's statement that the cache is released depends on that item (DECISION_LOG entry 21).
 
 ## Design implication (see README)
 

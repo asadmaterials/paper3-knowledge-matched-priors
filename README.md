@@ -24,6 +24,10 @@ python -m data.clean_nims
 
 Run all scripts from the repo root with `python -m`, so that `data`, `prior`, `llm`, `bo` and `analysis` import as packages. Requirements use lower bounds for now; exact versions are pinned at the preregistration freeze.
 
+## Reference tables
+
+The prior needs two printed tables that this repo does not reproduce (copyright): ASTM A255-10 (reapproved 2018), Table 7 (initial hardness against carbon), and ASM Handbook Vol. 4 (1991), "Quenching of Steel", Table 12 (bar diameter at the centre against end-quench distance and H). From your own copies, make text extracts with `pdftotext -layout` and save them as `refs/astm_a255_10.txt` and `refs/asm_vol4.txt` (or point `PAPER3_REFS` at another folder). `prior/refs.py` parses the tables and checks the parsed values against stored SHA-256 checksums, so an extract that reads differently fails with an error. The A255 equation coefficients (Tables 11, 12, 15 and 16) are transcribed in `prior/a255.py`. Tests: `python -m pytest prior/tests`.
+
 ## Status
 
 - Week 1 (3 to 9 Nov 2026): data obtained, checksummed, cleaned; data card written.
@@ -40,3 +44,4 @@ Run all scripts from the repo root with `python -m`, so that `data`, `prior`, `l
 - 27 Nov 2026: hardenability pass A (ASM Fig. 41; Athavale D and f) added and compared with pass C; Totten's centre chart found inconsistent with ASM Fig. 41 and Table 12 (DECISION_LOG entry 19); source for the r/R = 0 end open.
 - 30 Nov 2026: ASM Table 12 made the primary source for the Lamont centre chart, interpolated linearly in H and J; Totten Fig. 5.49 as sensitivity with both axis zeros (DECISION_LOG entry 19).
 - 30 Nov 2026: Gate A moved to 14 Dec 2026, Gate B to 21 Dec, Gate C (preregistration) to 28 Dec (DECISION_LOG entry 20).
+- 2 Dec 2026: A255-10 equations transcribed (`prior/a255.py`) and checked against the printed tables; Table 7 and ASM Table 12 read at run time with checksums (`prior/refs.py`); unit tests in `prior/tests/`; A3 and A4 to complete after Gate A; gpt-oss on Colab, one 80 GB A100 (DECISION_LOG entry 21).

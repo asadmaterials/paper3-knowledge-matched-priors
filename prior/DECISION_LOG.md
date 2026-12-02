@@ -248,3 +248,44 @@ If option 2 is chosen, the full QT pool (132 steels) is the secondary analysis, 
 - **Why the slip:** thoroughness was put first on 16 Nov 2026 (no arm or model dropped). The two-pass digitizing of the GHP and hardenability charts and the Lamont source question (entries 17 to 19) took the time.
 - **What has been seen:** nothing new. No NIMS fatigue, strength or hardness data have been opened (entry 10); the order of work is unchanged, so the move does not change what is known when Gate A is computed.
 - **Correction in entry 19, decision 2:** the sentence on the reviewing chat's H-interpolation figures said they "were not reproduced". They were a different measure (row-by-row range up to 1/2 in.) and reproduce, except a lower end of 0.01 that should be −0.02 in. The sentence is corrected in place and marked.
+
+## Entry 21, 2 Dec 2026: LLM runs after Gate A, gpt-oss hosting, A255-10 transcription and rules (decided by Asad; inputs only)
+
+- **Seen:** composition columns of the QT rows (C 0.28 to 0.63 wt%, all at 0.01 precision; Si up to 2.05 in SUP7, a spring steel, steel 133). No fatigue, strength or hardness data.
+- **Naming:** "Table 12" below is ASM Vol. 4 Table 12 (Lamont centre, entry 19) unless written "A255 Table 12" (the polynomial for A255 Table 7).
+
+**1. A3 and A4 complete after Gate A (Asad, 2 Dec 2026).**
+- SPEC section 8.5 tests only the codified prior against s = −TT, so Gate A needs the LLM priors fixed, not computed. Before Gate A: prompts, schema, model settings and pipeline code frozen by commit hash, plus a smoke run of about 10 rows on each of the four models, so a pipeline fault is found before the targets are opened. The research plan's older line about computing A3 and A4 for Gate A is superseded by SPEC 8.5.
+- The runs remain on Gate B's path (the pilot needs A3 and A4 scores).
+- The data-terms check (third-party APIs and the rented GPU) is done before the smoke run, since the smoke run already sends NIMS input rows (`data/DATA_CARD.md`, open items).
+- Prompts, cached responses and logs contain NIMS inputs: kept in gitignored folders (`llm/cache/`, `data/raw/`); API keys in a gitignored `.env`.
+
+**2. gpt-oss hosting (Asad, 2 Dec 2026).**
+- Hosted endpoints were checked and not chosen: Together removed gpt-oss-20b from serverless inference on 15 Sep 2026 and schedules gpt-oss-120b for removal on 9 Dec 2026 (docs.together.ai/docs/deprecations, read 2 Dec 2026); DigitalOcean removed 20b on 10 Nov 2026. A host dropping a model mid-study would force a change of provider, which pinning is meant to prevent.
+- Decision: gpt-oss-120b and gpt-oss-20b run on one rented 80 GB GPU on Google Colab (Pay As You Go or Pro), A100 80 GB primary. vLLM's gpt-oss recipe states Ampere support (Triton attention, Marlin MXFP4 MoE) and that 120b fits a single A100 80 GB, and also that Ampere support is still being worked on; the smoke run confirms it with the pinned version, and the H100 (Colab Pro+) is used only if it fails. The notebook checks the GPU's memory and stops unless it is 80 GB (Colab also assigns a 40 GB A100, on which 120b does not fit).
+- Pinned and logged on every run: GPU type, inference engine version, weights by Hugging Face commit hash, reasoning effort medium (entry 16), date. Both models in the same session. Every response cached to persistent storage as it arrives, so an interrupted session resumes without repeating calls.
+- Fallback if no 80 GB GPU is available: Azure Foundry managed compute for both models (GPU quota requested early). Not yet checked in detail.
+- Compute estimate, to be replaced by measured throughput after the smoke run: about 640 calls per model in Phase 1 (A3 on the 378 QT rows, 5 × 50 repeats, 5 A4 formulas, 10 smoke rows); about 0.6 to 1.9 million output tokens per model at medium reasoning; 2 to 4 GPU hours with setup, budget 10. Phase 2 (four H2 conditions) adds about 3,000 calls per model.
+- GPT-6.1 Sol has no dated snapshots (entry 16): each call logs the date and the returned model and system metadata.
+
+**3. Gate A procedure (agreed 2 Dec 2026; review of 30 Nov).**
+- Gate A script tested on synthetic targets only, drawn without any NIMS fatigue values. Permuting the real targets was proposed and rejected: it means loading them. Script frozen by commit hash, then run once on the real targets (SPEC 8.5).
+- Bootstrap seed 20261214 (NumPy `default_rng`), 10,000 resamples (SPEC 8.3).
+- Added to the end of implementation step 2, before any correlation: the metallography check (SPEC section 3, step 5: the rule at r = 4 mm should flag S35C, S45C and the SMn steels, 42 steels, and no other) and the "not applicable" test (step 4(b)). Inputs only.
+- Tests use published worked examples where they exist: A255-10 section 10 (below); Athavale's validation cases are figures, so they become an approximate test after a digitizing pass and are also checked as candidate non-NIMS tempering data (SPEC 8.1).
+- Non-NIMS tempering data: inclusion criteria written into SPEC 8.1 before searching; search cut-off 9 Dec 2026; a shortfall is reported as a limitation.
+
+**4. A255-10 transcription (2 Dec 2026).**
+- `prior/a255.py`: the generating equations of A255-10 Tables 11 (multiplying factors), A255 Table 12 (IH and 50 % martensite polynomials), 15 and 16 (dividing factors, in. and mm), transcribed from the PDF's text layer.
+- Check against the printed tables (`prior/digitize/check_a255.py`; differences only in `prior/digitized/comparison/a255_equations_vs_tables.csv`): Table 2 exact on all 1,010 cells; Table 3 one cell of 837 off by 0.01; Table 6 (C, Mn, Si, Ni, Cr, Mo, Cu, V) 7 cells off by 0.001 to 0.002, all at rounding edges (for example Ni 0.50 gives 1.1815); Table 7 against the A255 Table 12 polynomials: up to 1.3 HRC (IH mean +0.27), because section 10.7 says the polynomial is "a least squares polynomial fit of the data contained in Table 7" while Tables 2 to 6 "are calculated from the equations".
+- Worked example (section 10.3, SAE 4118 modified): the printed factors are rounded (Cu 1.04 for 1.0365, V 1.09 for 1.0865) and their product is 1.95 in.; the unrounded equations give 1.93 in. Both are unit tests (`prior/tests/test_a255.py`). IH at 0.22 % C is 45 HRC from Table 7 (section 10.5.1), also a test.
+
+**5. Rules for the A255 calculation (Asad, 2 Dec 2026; SPEC section 3, step 2).**
+  1. IH: the printed Table 7 value, looked up at the steel's carbon content (0.01 % steps, all QT rows inside 0.10 to 0.69). The A255 Table 12 polynomial is not used.
+  2. D_I: unrounded, from the Table 11 equations. Section 10.6's rounding to 0.1 in. is for reading printed tables.
+  3. The inch equations (Table 15) are primary, matching ASM Table 12's 1/16 in. rows; the mm equations (Table 16) are a cross-check.
+  4. Between tabulated Jominy positions the dividing factor is linear in J. At 1/16 in. it is 1.00 (IH is defined there), and between 1/16 and 2/16 in. it runs linearly from 1.00 to the 2/16 value. (Corrected by Asad from the first proposal, "1.00 below 2/16", which would put a jump at 2/16.) Our bars map to about 2.3 to 6.5 sixteenths, so this matters only in sensitivity cases with J below 2/16 (r/R = 0.5, water at H 1.5).
+  5. Printed tables (A255 Table 7, ASM Table 12) stay out of git: the copy in hand carries another institution's licence stamp and "No further reproductions authorized". They are read at run time from local `pdftotext -layout` extracts in gitignored `refs/` (`prior/refs.py`), and the parsed values, not the raw text (whose layout depends on the pdftotext version), are checked against stored SHA-256 checksums; a mismatch raises. The equation coefficients the code needs are committed. README section "Reference tables" names the editions and tables needed.
+- Pending: Asad's spot-check of the coefficients in `prior/a255.py` against A255-10 Tables 11, 12 and 15 (at least C, Mn, Cr, Mo and the J rows 2/16 to 7/16), and of the parsed Table 7 and ASM Table 12 values against the PDFs.
+- **Out of range:** Si 2.05 (SUP7, secondary pool) is above Table 11's 2.00 limit; the code raises there. The spring steels are "not applicable" (step 4(a)) until NIMS sheets 59, 60 and 63 arrive, so this does not affect the confirmatory pool (Si at most 0.35).
+- **Also in this round:** SPEC section 9's Lamont digitizing item ticked (decided in entry 19).
