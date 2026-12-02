@@ -144,10 +144,12 @@ def _poly(a, x):
 def df_inch(j16, di):
     """Dividing factor at a tabulated Jominy position j16 (1/16 in.) for D_I in in. (Table 15)."""
     lim, a = DF_INCH[j16]
-    if di > DI_MAX_INCH:
-        raise ValueError(f'DI {di} above {DI_MAX_INCH} in.')
+    # "Over <lim>: 1.00" (Table 15) is applied before the 7.0 in. ceiling: above the limit the factor is
+    # constant, so no polynomial is extrapolated (entry 24). Above 7.0 in. with no limit, it raises.
     if lim is not None and di > lim:
         return 1.00
+    if di > DI_MAX_INCH:
+        raise ValueError(f'DI {di} above {DI_MAX_INCH} in.')
     return _poly(a, di)
 
 def df_mm(jmm, di_mm):

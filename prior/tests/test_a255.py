@@ -31,8 +31,9 @@ def test_df_limits_and_printed_cells():
     assert round(a255.df_inch(10, 4.0), 2) == 1.28
     assert round(a255.df_inch(32, 7.0), 2) == 1.15
     assert a255.df_inch(2, 2.2) == 1.00          # over 2.1 in.
+    assert a255.df_inch(4, 8.7) == 1.00          # over 4.1 in.: constant region, above the 7.0 in. ceiling
     try:
-        a255.df_inch(4, 7.1); assert False
+        a255.df_inch(14, 7.1); assert False      # no limit at J 14: the polynomial would be extrapolated
     except ValueError:
         pass
 
