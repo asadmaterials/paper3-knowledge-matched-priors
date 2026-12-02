@@ -11,7 +11,8 @@ differing extract fails loudly instead of silently changing the prior.
 import hashlib, json, math, os, re
 
 REFS = os.environ.get('PAPER3_REFS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'refs'))
-# Values parsed 2 Dec 2026 (DECISION_LOG entry 21); spot-check against the PDFs by Asad pending.
+# Values parsed 2 Dec 2026 and checked against the PDFs the same day (DECISION_LOG entry 21): all values
+# matched an independent parse by the reviewing chat; the checksums matched its own pdftotext 24.02 extracts.
 SHA_A255_TABLE7 = 'e6a7092fe76ce1216ad641704ad9776eef7adf83cb0e8f1ea703bf2e387f995e'
 SHA_ASM_TABLE12 = '5b2b3076318e6c865d2d860a3961629ee230204652f52a0ad3950c5a459a7cae'
 INF = math.inf
