@@ -52,3 +52,4 @@ The prior needs two printed tables that this repo does not reproduce (copyright)
 - 2 Dec 2026: Gate A script `analysis/gate_a.py` written and tested on synthetic targets; not yet frozen (DECISION_LOG entry 26).
 - 3 Dec 2026: Gate A freeze round: 8 robustness combinations, least-favourable decision rule, frozen hash committed in `analysis/gate_a.frozen` with a clean-tree check (DECISION_LOG entry 27).
 - 3 Dec 2026: Gate A frozen at `2e423a7` (hash cross-checked); the real run waits for the LLM pipeline freeze and smoke run and for the validation search to close (DECISION_LOG entry 28).
+- 3 Dec 2026: screening rules for the non-NIMS tempering validation fixed before any hardness value was opened (DECISION_LOG entry 29; `prior/validation/SEARCH_LOG.md`).
