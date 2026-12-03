@@ -3,7 +3,8 @@
 Inputs only: composition, tempering temperature (1 h), quench code THQCr and grade (data/processed/nims_inputs.csv).
 Switches, all pre-stated (SPEC sections 3 and 8.5):
   rule      'H' (primary) or 'E': GHP behaviour above a curve's drawn end (entry 17)
-  case      'primary' (central H, midpoint bar), 'slow' (low H, largest bar), 'fast' (high H, smallest bar) (entry 24)
+  case      'primary' (central H, midpoint bar), 'slow' (low H, largest bar), 'fast' (high H, smallest bar) (entry 24);
+            or a dict by quench code, e.g. {24: 'slow', 8: 'fast'}, for each medium's end separately (entry 27)
   D_curve   'original' (primary) or 'corrected' (sensitivity; 'corrected_hold' for the bound at 680 C)
   centre    'totten' (primary) or 'table12' (sensitivity); zeros None (primary rule) or 'frame' (sensitivity)
   extrapolate_e140  False (primary: hybrid not applicable below HRC 20) or True (sensitivity)
@@ -42,7 +43,8 @@ def score(row, rule='H', case='primary', D_curve='original', centre='totten', ze
     else:
         lo_b, hi_b = hd.BAR_RANGE_MM[grade]
         hl, hc, hh = hd.H_RANGE[int(row['THQCr'])]
-        H, bar = {'primary': (hc, (lo_b + hi_b) / 2), 'slow': (hl, hi_b), 'fast': (hh, lo_b)}[case]
+        c = case[int(row['THQCr'])] if isinstance(case, dict) else case
+        H, bar = {'primary': (hc, (lo_b + hi_b) / 2), 'slow': (hl, hi_b), 'fast': (hh, lo_b)}[c]
         t12 = refs.asm_table12() if centre == 'table12' else None
         J = hd.j_test_surface(H, bar, t12, centre, zeros)[0]
         DI = a255.di_inch(comp)

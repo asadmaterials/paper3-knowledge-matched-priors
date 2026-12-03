@@ -3,8 +3,9 @@
 Two modes:
   synthetic  targets drawn by synthetic_targets() from the inputs and random noise, never from NIMS fatigue values.
              Used to test and freeze this script. Default.
-  real       reads data/processed/nims_targets.csv. Runs only when --frozen is given the SHA-256 printed by
-             `python -I analysis/gate_a.py --hash`, so only the frozen code can open the targets (entry 26).
+  real       reads data/processed/nims_targets.csv. Runs only if (entry 27): the hash computed at run time equals
+             the value committed in analysis/gate_a.frozen; git reports no uncommitted change to any hashed file;
+             and --nboot is the pre-stated 10,000. The output prints the commit SHA and library versions.
 Only Gate A statistics are printed; no target value is printed or saved.
 
 Quantities, on the 360-row confirmatory pool (and reported on the 378-row secondary pool):
@@ -14,12 +15,13 @@ Quantities, on the 360-row confirmatory pool (and reported on the 378-row second
   (mean over 580, 630, 680 C; reported, not gating); subgroups Cr <= 0.5 and > 0.5 in the 100-steel cohort (not gating).
   Intervals: 95 % percentile bootstrap resampling steels, 10,000 resamples, each statistic with a fresh
   numpy default_rng(20261214), so every combination sees the same resamples.
-Decision, under every robustness combination (rule H or E x the slow and fast ends; entries 17, 24):
-  GO      overall rho >= 0.4, lower bound of rho_prior - rho(-TT) > 0, 100-steel within-TT rho >= 0.2 with lower bound > 0;
-  Adjust  overall rho >= 0.2 but a GO criterion fails, or GO under some combinations only;
-  Reframe overall rho < 0.2.
+Robustness combinations (entry 27): rule H or E x water end (slow or fast) x oil end (slow or fast) = 8; each
+medium's bar-range end stays paired with its H end (entry 24). Decision: the least favourable outcome over all
+combinations (entry 27): GO only if every combination meets all GO criteria (overall rho >= 0.4; lower bound of
+rho_prior - rho(-TT) > 0; 100-steel within-TT rho >= 0.2 with lower bound > 0); Reframe if overall rho < 0.2
+under any combination; otherwise Adjust.
 """
-import argparse, hashlib, os, sys
+import argparse, hashlib, json, os, subprocess, sys
 import numpy as np
 import pandas as pd
 from scipy.stats import rankdata
@@ -30,25 +32,40 @@ sys.path.insert(0, os.path.join(ROOT, 'prior'))
 import codified  # noqa: E402
 
 SEED, NBOOT = 20261214, 10_000
-COMBOS = [(rule, case) for rule in ('H', 'E') for case in ('slow', 'fast')]
+COMBOS = [(rule, w, o) for rule in ('H', 'E') for w in ('slow', 'fast') for o in ('slow', 'fast')]  # (rule, water, oil)
 INPUT_COLS = ['row_id', 'steel_id', 'route', 'grade', 'confirmatory', 'C', 'Si', 'Mn', 'P', 'Ni', 'Cr', 'Cu',
               'Mo', 'TT', 'THQCr']
-FROZEN_FILES = ['analysis/gate_a.py', 'prior/codified.py', 'prior/ghp.py', 'prior/hardenability.py', 'prior/a255.py',
+FROZEN_FILE = os.path.join(HERE, 'gate_a.frozen')
+FROZEN_FILES = ['analysis/gate_a.py', 'data/clean_nims.py', 'data/sentinels.py', 'prior/codified.py', 'prior/ghp.py', 'prior/hardenability.py', 'prior/a255.py',
                 'prior/refs.py', 'prior/digitized/combined/ghp1977_fig7_combined.csv',
                 'prior/digitized/combined/ghp1977_figs11-17_combined.csv',
                 'prior/digitized/combined/ghp1977_figs11-17_combined_ends.csv',
                 'prior/digitized/pass_claude/crafts_lamont_D.csv', 'prior/digitized/pass_claude/crafts_lamont_f.csv',
                 'prior/digitized/pass_claude/lamont_rR0_rR05.csv']
 
+def inputs_digest():
+    """SHA-256 of the inputs file's values (read as numbers, floats rounded to 9 significant digits, sorted by
+    row_id), not its bytes, so the same data written by another pandas version gives the same digest."""
+    d = pd.read_csv(os.path.join(ROOT, 'data', 'processed', 'nims_inputs.csv')).sort_values('row_id')
+    rows = [[f'{v:.9g}' if isinstance(v, float) else str(v) for v in r] for r in d.itertuples(index=False)]
+    return hashlib.sha256(json.dumps([list(d.columns), rows]).encode()).hexdigest()
+
+def hashed_files():
+    return FROZEN_FILES + sorted(os.path.relpath(os.path.join(dp, f), ROOT)
+                                 for dp, _, fs in os.walk(os.path.join(ROOT, 'prior', 'digitized', 'pass_asad_hardenability'))
+                                 for f in fs)
+
 def code_hash():
-    """SHA-256 over the Gate A script, the prior's code and its digitized inputs (pass A files included)."""
+    """SHA-256 over the Gate A script, the cleaning code, the prior's code, every digitized input it reads and the
+    values of the local inputs file. The A255 and ASM table values are covered by the checksums in prior/refs.py."""
     h = hashlib.sha256()
-    files = FROZEN_FILES + sorted(os.path.relpath(os.path.join(dp, f), ROOT)
-                                  for dp, _, fs in os.walk(os.path.join(ROOT, 'prior', 'digitized', 'pass_asad_hardenability'))
-                                  for f in fs)
-    for f in files:
+    for f in hashed_files():
         h.update(f.encode()); h.update(open(os.path.join(ROOT, f), 'rb').read())
+    h.update(b'nims_inputs.csv values'); h.update(inputs_digest().encode())
     return h.hexdigest()
+
+def git(*args):
+    return subprocess.run(['git', '-C', ROOT, *args], capture_output=True, text=True)
 
 # ------------------------------------------------------------------ statistics
 
@@ -86,9 +103,12 @@ def load_inputs():
     return q
 
 def add_priors(q):
+    rows = q.to_dict('records')
     for rule in ('H', 'E'):
-        for case in ('primary', 'slow', 'fast'):
-            q[f's_{rule}_{case}'] = [codified.score(r, rule=rule, case=case)[0] for r in q.to_dict('records')]
+        q[f's_{rule}_primary'] = [codified.score(r, rule=rule)[0] for r in rows]
+        for w in ('slow', 'fast'):
+            for o in ('slow', 'fast'):
+                q[f's_{rule}_{w}_{o}'] = [codified.score(r, rule=rule, case={24: w, 8: o})[0] for r in rows]
     q['s_negTT'] = -q.TT
     q['s_C700'] = q.C * (700 - q.TT)
     return q
@@ -135,21 +155,20 @@ def evaluate(conf, s, nboot=NBOOT):
     return dict(rho=rho, diff=diff, diff_ci=diff_ci, within100=w, within100_ci=w_ci, go=go)
 
 def decide(results):
-    """results: {combo: evaluate(...)}. GO only if GO under every robustness combination."""
-    rhos = [r['rho'] for r in results.values()]
-    gos = [r['go'] for r in results.values()]
-    if min(rhos) < 0.2:
-        return 'Reframe' if max(rhos) < 0.2 else 'Adjust (overall rho below 0.2 under some combinations)'
-    if all(gos):
+    """Least favourable outcome over all combinations (entry 27): GO only if every combination is GO;
+    Reframe if overall rho < 0.2 under any combination; otherwise Adjust."""
+    if any(r['rho'] < 0.2 for r in results.values()):
+        return 'Reframe'
+    if all(r['go'] for r in results.values()):
         return 'GO'
-    return 'Adjust' + (' (GO under some combinations only)' if any(gos) else '')
+    return 'Adjust'
 
 def run(q, y, nboot=NBOOT, out=print):
     q = q.assign(y=y)
     conf = q[q.confirmatory]
-    res = {c: evaluate(conf, f's_{c[0]}_{c[1]}', nboot) for c in COMBOS}
+    res = {c: evaluate(conf, f's_{c[0]}_{c[1]}_{c[2]}', nboot) for c in COMBOS}
     for c, r in res.items():
-        out(f'  rule {c[0]}, {c[1]:7s}: rho {r["rho"]:.3f}; rho - rho(-TT) {r["diff"]:+.3f} '
+        out(f'  rule {c[0]}, water {c[1]:4s}, oil {c[2]:4s}: rho {r["rho"]:.3f}; rho - rho(-TT) {r["diff"]:+.3f} '
             f'[{r["diff_ci"][0]:+.3f}, {r["diff_ci"][1]:+.3f}]; within-TT (100) {r["within100"]:.3f} '
             f'[{r["within100_ci"][0]:.3f}, {r["within100_ci"][1]:.3f}]; GO {r["go"]}')
     dec = decide(res)
@@ -174,27 +193,36 @@ def run(q, y, nboot=NBOOT, out=print):
         out(f'  {k}: {v:.3f}')
     return dec, res, rep
 
+def versions():
+    import scipy
+    return f'Python {sys.version.split()[0]}, NumPy {np.__version__}, SciPy {scipy.__version__}, pandas {pd.__version__}'
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--hash', action='store_true')
     ap.add_argument('--synthetic', choices=['prior', 'tt', 'noise'], default='prior')
     ap.add_argument('--real', action='store_true')
-    ap.add_argument('--frozen', default='')
     ap.add_argument('--nboot', type=int, default=NBOOT)
     a = ap.parse_args()
     h = code_hash()
     if a.hash:
         print(h); return
-    q = add_priors(load_inputs())
     if a.real:
-        if a.frozen != h:
-            sys.exit('refused: --frozen must equal the code hash recorded at the freeze (python -I analysis/gate_a.py --hash)')
+        frozen = open(FROZEN_FILE).read().split()[0] if os.path.exists(FROZEN_FILE) else ''
+        if h != frozen:
+            sys.exit(f'refused: code hash {h} does not equal the committed analysis/gate_a.frozen ({frozen or "missing"})')
+        st = git('status', '--porcelain', '--', *hashed_files(), 'analysis/gate_a.frozen')
+        if st.returncode != 0 or st.stdout.strip():
+            sys.exit('refused: not a git checkout, or a hashed file has uncommitted changes:\n' + (st.stdout or st.stderr))
         if a.nboot != NBOOT:
             sys.exit('refused: the real run uses the pre-stated 10,000 resamples')
-        print(f'Gate A, REAL targets; code hash {h}')
+        commit = git('rev-parse', 'HEAD').stdout.strip()
+        print(f'Gate A, REAL targets; code hash {h}; commit {commit}; {versions()}')
+        q = add_priors(load_inputs())
         run(q, load_real_targets(q))
     else:
-        print(f'Gate A, SYNTHETIC targets ({a.synthetic}); code hash {h}')
+        print(f'Gate A, SYNTHETIC targets ({a.synthetic}); code hash {h}; {versions()}')
+        q = add_priors(load_inputs())
         run(q, synthetic_targets(q, a.synthetic), a.nboot)
 
 if __name__ == '__main__':

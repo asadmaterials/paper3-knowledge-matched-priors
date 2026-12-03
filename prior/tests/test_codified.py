@@ -33,3 +33,11 @@ def test_slower_case_never_harder():
     row = dict(BASE, C=0.45, Cr=0.1, Mo=0.0, grade='S45C', THQCr=24, TT=600)
     a = codified.score(row, case='slow')[0]; b = codified.score(row, case='primary')[0]; c = codified.score(row, case='fast')[0]
     assert a <= b <= c
+
+@need
+def test_case_per_medium():
+    water = dict(BASE, C=0.45, Cr=0.1, Mo=0.0, grade='S45C', THQCr=24)
+    oil = dict(BASE, C=0.40, Mn=1.5, Cr=0.1, Mo=0.0, grade='SMn438/443', THQCr=8)
+    mix = {24: 'slow', 8: 'fast'}
+    assert codified.score(water, case=mix) == codified.score(water, case='slow')
+    assert codified.score(oil, case=mix) == codified.score(oil, case='fast')

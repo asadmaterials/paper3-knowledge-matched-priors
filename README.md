@@ -50,3 +50,4 @@ The prior needs two printed tables that this repo does not reproduce (copyright)
 - 2 Dec 2026: hardenability chain implemented (`prior/hardenability.py`); Lamont charts from Totten at both ends with a stated zero rule; step 4(b) passed (the rule applies) and step 5 metallography check reported (AUC 0.964; primary flag 21 of 42 named, 0 of 78 others) (DECISION_LOG entry 24).
 - 2 Dec 2026: full codified prior assembled per row (`prior/codified.py`) with tests (DECISION_LOG entry 25).
 - 2 Dec 2026: Gate A script `analysis/gate_a.py` written and tested on synthetic targets; not yet frozen (DECISION_LOG entry 26).
+- 3 Dec 2026: Gate A freeze round: 8 robustness combinations, least-favourable decision rule, frozen hash committed in `analysis/gate_a.frozen` with a clean-tree check (DECISION_LOG entry 27).

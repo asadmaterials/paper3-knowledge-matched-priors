@@ -20,11 +20,13 @@ def test_spearman_matches_scipy_with_ties():
 
 def test_decide():
     g = dict(rho=0.5, go=True); a = dict(rho=0.5, go=False); low = dict(rho=0.1, go=False)
+    # least favourable outcome over all combinations (entry 27)
     assert gate_a.decide({1: g, 2: g}) == 'GO'
-    assert gate_a.decide({1: g, 2: a}).startswith('Adjust (GO under some')
+    assert gate_a.decide({1: g, 2: a}) == 'Adjust'
     assert gate_a.decide({1: a, 2: a}) == 'Adjust'
     assert gate_a.decide({1: low, 2: low}) == 'Reframe'
-    assert gate_a.decide({1: g, 2: low}).startswith('Adjust (overall rho below 0.2')
+    assert gate_a.decide({1: g, 2: low}) == 'Reframe'
+    assert len(gate_a.COMBOS) == 8
 
 
 def test_boot_reproducible():
@@ -42,7 +44,21 @@ def test_synthetic_decisions(kind, expected):
 
 
 @need
-def test_real_mode_refused_without_frozen_hash():
-    p = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'analysis', 'gate_a.py'), '--real', '--frozen', 'x'],
+def test_real_mode_refused_unless_frozen_hash_matches():
+    # Refused before the targets file is opened: here gate_a.frozen is absent or holds another hash.
+    if os.path.exists(gate_a.FROZEN_FILE) and open(gate_a.FROZEN_FILE).read().split()[0] == gate_a.code_hash():
+        pytest.skip('frozen hash matches this checkout; the refusal path is not exercised after the freeze')
+    p = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'analysis', 'gate_a.py'), '--real'],
                        capture_output=True, text=True)
     assert p.returncode != 0 and 'refused' in p.stderr
+
+
+@need
+def test_inputs_digest_ignores_float_formatting(tmp_path, monkeypatch):
+    import pandas as pd
+    src = pd.read_csv(os.path.join(ROOT, 'data', 'processed', 'nims_inputs.csv'))
+    a = gate_a.inputs_digest()
+    d = tmp_path / 'data' / 'processed'; d.mkdir(parents=True)
+    src.sample(frac=1, random_state=0).to_csv(d / 'nims_inputs.csv', index=False, float_format='%.12g')
+    monkeypatch.setattr(gate_a, 'ROOT', str(tmp_path))
+    assert gate_a.inputs_digest() == a
