@@ -62,3 +62,7 @@ Rows under the screening rules of DECISION_LOG entry 29 (inputs only; first draf
 | 538 to 704 °C subgroup | strict 20, beyond-range 9 |
 
 Still to check in each original source before any row is used: a 1 h temper reported (not assumed), measured composition (whether zeros mean "not present" or "not reported"), fully hardened, and the source's own hardness method.
+
+## Outcome (14 Dec 2026; DECISION_LOG entry 30)
+
+Strict carbon floor set to 0.12 % (GHP's lowest tested Fe-C alloy): strict group 31 rows, 8 alloys before the source checks. Search closed 9 Dec 2026. Checked in the original and used: Athavale (8 strict, 15 beyond-range rows; tempered J1 hardness, converted by Murdoch with E140). Found but not checked by the cut-off, so listed and not used: Speich 1969, Tanino and Nishida 1968, Mukherjee et al. 2012, Taghizadeh et al. 2013, Goodall 2020 (eTheses bot protection blocked the working chat), Chi et al., Euser et al. 2022. Results in DECISION_LOG entry 30.
